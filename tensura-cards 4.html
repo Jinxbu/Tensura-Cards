@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tensura Cards</title>
+<meta name="claude:search" content="Tensura Cards : jeu de collection de cartes gacha inspiré de la réincarnation en slime. Plus de 600 cartes en 13 raretés et 7 finitions. Boosters triés du moins bon au plus rare, jamais deux fois la même carte, chance de God Pack, boutique avec Booster Finition et offres quotidiennes, compte intégré, classements de cartes et de mini-jeu, onglet AFK, échanges entre joueurs, succès à récupérer soi-même, événement du samedi.">
+<style>
+:root{--bg:#07161a;--bg2:#0a2024;--panel:#0f2b2e;--panel2:#123a3c;--text:#eaf6f2;--muted:#9fc2bb;--accent:#35c9a8;--accent2:#7fe9d0;--line:#1d4448;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: light){:root{--bg:#eef7f4;--bg2:#e2f1ec;--panel:#fff;--panel2:#f1faf7;--text:#0c2b2a;--muted:#4f7a72;--line:#cdeae2;color-scheme:light}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,var(--bg2),var(--bg) 60%);color:var(--text);font-family:'Inter',system-ui,-apple-system,sans-serif;min-height:100%;overflow-x:hidden}
+h1,h2,.brand{font-family:'Fredoka',system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+#toasts{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:14px;z-index:60;display:flex;flex-direction:column;gap:8px;max-width:270px}
+.toast{background:var(--panel);border:1px solid var(--accent);color:var(--text);padding:10px 14px;border-radius:12px;font-size:12.5px;box-shadow:0 6px 24px rgba(0,0,0,.45);transition:opacity .4s;opacity:1}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 20px;padding-top:calc(14px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(7,22,26,.75);backdrop-filter:blur(8px);z-index:5;flex-wrap:wrap}
+@media (prefers-color-scheme: light){header{background:rgba(238,247,244,.85)}}
+.brand{font-size:21px;font-weight:600;display:flex;align-items:center;gap:8px}
+.brand .blob{font-size:25px;display:inline-block;animation:wob 3.4s ease-in-out infinite}
+.hdr-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.icon-btn{background:none;border:1px solid var(--line);color:var(--text);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:transparent;border:1px solid var(--line);color:var(--muted);padding:7px 11px;border-radius:999px;font-size:11.5px;cursor:pointer;font-family:inherit;white-space:nowrap}
+nav button.active{background:var(--accent);color:#05211e;border-color:var(--accent);font-weight:600}
+main{max-width:1040px;margin:0 auto;padding:26px 16px 60px}
+.view{display:none}
+.view.active{display:block}
+p.lead{color:var(--muted);max-width:520px}
+.pack-zone{display:flex;flex-direction:column;align-items:center;padding:26px 0 10px;text-align:center}
+.pack-zone p{color:var(--muted);max-width:440px;margin:6px 0 14px}
+#stockInfo{color:var(--accent2);font-size:13px;margin-bottom:18px;min-height:18px}
+.pack{width:170px;height:230px;cursor:pointer;position:relative;border-radius:42% 58% 61% 39% / 45% 48% 52% 55%;background:linear-gradient(145deg,var(--accent),#1a7a66 70%);box-shadow:0 0 50px -5px rgba(53,201,168,.55),inset 0 -10px 30px rgba(0,0,0,.25);animation:breathe 2.8s ease-in-out infinite;transition:transform .15s}
+.pack.off{filter:grayscale(.8);opacity:.5;cursor:not-allowed;animation:none}
+.pack:active{transform:scale(.96)}
+.pack .shine{position:absolute;top:14%;left:18%;width:34%;height:22%;background:rgba(255,255,255,.35);border-radius:50%;filter:blur(6px)}
+.pack .label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:600;color:#05211e;font-size:13px;padding:0 20px;text-align:center}
+.pack.shaking{animation:shake .5s ease}
+.pack.hidden{display:none}
+.flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:50}
+.flash.go{animation:flashpop .5s ease}
+.reveal{display:none;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:6px}
+.reveal.active{display:flex}
+.cnt-txt{width:100%;text-align:center;color:var(--muted);font-size:12px}
+.slot{width:150px;height:208px;perspective:1000px;position:relative}
+.slot .inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.4,.2,.2,1)}
+.slot.flipped .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:9px;text-align:center}
+.back{background:radial-gradient(circle at 50% 46%,#030712 0%,#060d24 30%,#0d1f52 46%,#1a3a8f 58%,#060d24 72%,#030712 100%);border:1px solid #2a56c9;box-shadow:inset 0 0 34px rgba(60,120,255,.55),0 0 26px rgba(40,90,220,.35);font-size:30px;opacity:.85}
+.front{transform:rotateY(180deg);border:2px solid var(--rc);background:linear-gradient(160deg,var(--panel),var(--panel2));box-shadow:0 0 22px -2px var(--rg)}
+.front .name{font-weight:600;font-size:12px;line-height:1.2;margin-top:6px}
+.front .title{font-size:9.5px;color:var(--muted);margin-top:3px}
+.front .rar{position:absolute;top:6px;right:8px;font-size:9px;color:var(--rc);font-weight:600}
+.fin{position:absolute;top:6px;left:8px;font-size:7.5px;padding:1px 5px;border-radius:6px;color:#05211e;font-weight:700}
+.portrait{width:70px;height:70px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:32px;position:relative;overflow:hidden;border:2px solid var(--rc);box-shadow:0 0 14px -2px var(--rg)}
+.portrait::before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 30% 20%,rgba(255,255,255,.1) 0 2px,transparent 2px 6px)}
+.portrait.mini{width:44px;height:44px;font-size:20px;border-radius:10px}
+.portrait.big{width:96px;height:96px;font-size:44px;border-radius:18px}
+.portrait.special{animation:shimmer 2.2s linear infinite}
+.portrait.special::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.65) 50%,transparent 70%);background-size:250% 250%;animation:lightsweep 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes lightsweep{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+.tile .portrait{width:100%;height:56px;font-size:24px;margin-bottom:5px}
+@keyframes shimmer{0%,100%{box-shadow:0 0 14px -2px var(--rg),0 0 0 1px var(--rc)}50%{box-shadow:0 0 28px 4px var(--rg),0 0 0 2px var(--rc)}}
+.particle{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:var(--pc);pointer-events:none;animation:burst .9s ease-out forwards}
+.collect-btn{display:none;margin:18px auto 0;background:var(--accent);color:#05211e;border:none;padding:11px 24px;border-radius:999px;font-weight:600;font-size:14px;cursor:pointer}
+.collect-btn.show{display:block}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+.sec-head h2{margin:0;font-size:19px}
+.sec-head span{color:var(--muted);font-size:13px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--muted);padding:5px 11px;border-radius:999px;font-size:11px;cursor:pointer}
+.chip.on{background:var(--cc,var(--accent));color:#05211e;border-color:var(--cc,var(--accent));font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:14px;padding:9px 6px;text-align:center;background:var(--panel);position:relative}
+.tile.have{border-color:var(--rc);box-shadow:0 0 12px -4px var(--rg)}
+.tile.locked .portrait{filter:grayscale(1) brightness(.4)}
+.tile .n{font-size:10px;font-weight:600;line-height:1.2}
+.tile .ti{font-size:8.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+.tile.locked .n{color:var(--muted)}
+.tile .cnt{position:absolute;top:5px;right:7px;font-size:9.5px;background:var(--rc);color:#05211e;border-radius:999px;padding:1px 5px;font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.ach-row{display:flex;align-items:center;gap:12px;padding:9px 4px;border-bottom:1px solid var(--line)}
+.ach-row:last-child{border-bottom:none}
+.ach-row .mark{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.ach-row .mark.ok{background:var(--accent);color:#05211e}
+.ach-row .mark.no{background:var(--panel2);color:var(--muted)}
+.ach-row b{font-size:13px}
+.ach-row small{display:block;color:var(--muted);font-size:11px}
+.ach-row .rw{margin-left:auto;color:var(--accent2);font-size:11.5px;font-weight:700;white-space:nowrap}
+#achList{max-height:520px;overflow-y:auto}
+.shop-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0 6px;border-bottom:1px solid var(--line)}
+.shop-row:last-of-type{border-bottom:none}
+.buy{background:var(--accent);color:#05211e;border:none;padding:9px 16px;border-radius:999px;font-weight:600;cursor:pointer;font-size:12.5px;white-space:nowrap}
+.buy[disabled]{opacity:.4;cursor:not-allowed}
+.ast{color:var(--accent2);font-weight:700}
+.oddsbox{font-size:11px;color:var(--muted);margin:-2px 0 12px;line-height:1.5}
+.vs1{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:18px;flex-wrap:wrap}
+.vs1 .side{text-align:center}
+.vs1 b.vslabel{font-size:20px;color:var(--muted)}
+.gamearea{position:relative;height:260px;border-radius:16px;border:1px solid var(--line);overflow:hidden;background:linear-gradient(135deg,#123a3c,#0a2024,#1a3a52,#0a2024);background-size:300% 300%;animation:gbg 12s ease infinite}
+.bubble{position:absolute;bottom:-30px;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.5),rgba(53,201,168,.15));animation:bubbleUp linear infinite;pointer-events:none;z-index:1}
+.slime-btn{position:absolute;z-index:2;width:48px;height:48px;font-size:34px;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),transparent 60%);border:none;border-radius:50%;cursor:pointer;transition:left .25s,top .25s}
+@keyframes gbg{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes bubbleUp{0%{transform:translateY(0) scale(1);opacity:.75}100%{transform:translateY(-300px) scale(1.2);opacity:0}}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:30;padding:20px}
+.overlay.show{display:flex}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:360px;width:100%;text-align:center}
+.modal button.close{margin-top:16px;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:8px 18px;border-radius:999px;cursor:pointer}
+.modal button.danger{margin-top:14px;background:#e05858;color:#fff;border:none;padding:9px 18px;border-radius:999px;cursor:pointer;font-weight:600}
+.tinput{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-family:inherit}
+@keyframes wob{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-7deg)}40%{transform:rotate(7deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(5deg)}}
+@keyframes flashpop{0%{opacity:0}15%{opacity:.9}100%{opacity:0}}
+@keyframes burst{to{transform:translate(var(--tx),var(--ty)) scale(0);opacity:0}}
+</style>
+</head>
+<body>
+<div id="toasts"></div>
+<div class="flash" id="flash"></div>
+<header>
+  <div class="brand"><span class="blob">🟢</span>Tensura Cards</div>
+  <div class="hdr-right">
+    <button class="icon-btn" id="btnFriends" title="Compte &amp; classement">👥</button>
+    <button class="icon-btn" id="btnSettings" title="Paramètres">⚙️</button>
+    <nav>
+      <button class="active" data-v="boost">Boosters</button>
+      <button data-v="coll">Collection</button>
+      <button data-v="cat">Catalogue</button>
+      <button data-v="ach">Succès</button>
+      <button data-v="shop">Shop</button>
+      <button data-v="jeux">Jeux</button>
+      <button data-v="combat">Combat</button>
+      <button data-v="afk">AFK</button>
+      <button data-v="info">Infos</button>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="view active" id="view-boost">
+    <div class="pack-zone">
+      <h1 style="margin:0 0 4px;font-size:24px">Un booster vous attend</h1>
+      <p>5 cartes par booster, jamais deux fois la même, révélées de la moins bonne à la plus rare. Chance cachée de God Pack à chaque ouverture.</p>
+      <div id="stockInfo"></div>
+      <div class="pack" id="pack"><div class="shine"></div><div class="label">Toucher pour ouvrir</div></div>
+      <div class="reveal" id="reveal"></div>
+      <button class="collect-btn" id="collectBtn">Encaisser les cartes</button>
+    </div>
+  </section>
+  <section class="view" id="view-coll">
+    <div class="sec-head"><h2>Votre collection</h2><span id="collStat"></span></div>
+    <div class="chips" id="collChips"></div>
+    <div class="chips" id="collFinChips"></div>
+    <div class="grid" id="collGrid"></div>
+  </section>
+  <section class="view" id="view-cat">
+    <div class="sec-head"><h2>Catalogue &amp; index <button class="icon-btn" id="refreshMints" title="Rafraîchir les totaux mondiaux" style="width:28px;height:28px;font-size:12px;vertical-align:middle">🔄</button></h2><span id="catStat"></span></div>
+    <div class="chips" id="catChips"></div>
+    <div class="chips" id="catFinChips"></div>
+    <div class="grid" id="catGrid"></div>
+  </section>
+  <section class="view" id="view-ach">
+    <div class="sec-head"><h2>Succès</h2><span>Plus c'est dur, plus ça rapporte — à récupérer vous-même</span></div>
+    <div class="panel" id="achList"></div>
+  </section>
+  <section class="view" id="view-shop">
+    <div class="sec-head"><h2>Boutique</h2><span>Pièces Astrales : <span class="ast" id="astBal">0</span></span></div>
+    <div class="panel">
+      <div class="shop-row"><div><b>Booster</b><br><small style="color:var(--muted)">Ouvre un booster supplémentaire (hors stock gratuit)</small></div><div style="display:flex;gap:6px;align-items:center"><button class="icon-btn" style="width:24px;height:24px;font-size:11px" onclick="toggleOdds('odds-normal')">?</button><button class="buy" id="buy10">50 ✦</button></div></div>
+      <div class="oddsbox" id="odds-normal" style="display:none"></div>
+    </div>
+  </section>
+  <section class="view" id="view-jeux">
+    <div class="sec-head"><h2>Attrape le slime ! <button class="icon-btn" id="musicToggle" title="Musique" style="width:28px;height:28px;font-size:13px;vertical-align:middle">🔇</button></h2><span id="gamePts">0 point</span></div>
+    <div class="panel">
+      <p class="lead" style="margin:0 0 12px">Touchez le slime dès qu'il apparaît. 100 points = 1 Pièce Astrale.</p>
+      <div class="gamearea" id="gameArea"><button class="slime-btn" id="slimeBtn" style="left:20px;top:20px">🟢</button></div>
+      <button class="buy" id="cashBtn" style="margin-top:14px">Encaisser les gains</button>
+    </div>
+  </section>
+  <section class="view" id="view-combat">
+    <div class="sec-head"><h2>Combat</h2><span id="combatLeft"></span></div>
+    <div class="panel" style="text-align:center">
+      <p class="lead" style="margin:0 auto 10px;max-width:440px" id="combatMsg">Affrontez une carte aléatoire d'un bot avec l'une de vos cartes. Victoire 20 ✦, égalité 5 ✦, défaite 1 ✦.</p>
+      <button class="buy" id="combatBtn" style="padding:10px 22px">Lancer un combat</button>
+      <div class="vs1" id="vs1"></div>
+    </div>
+  </section>
+  <section class="view" id="view-afk">
+    <div class="sec-head"><h2>AFK</h2><span>Restez sur cet onglet pour accumuler des boosters</span></div>
+    <div class="panel" id="afkBox"></div>
+  </section>
+  <section class="view" id="view-info">
+    <div class="sec-head"><h2>Informations</h2></div>
+    <div class="panel">
+      <p style="margin:0 0 10px"><b>Samedi 18h — Événement, soyez présents !</b></p>
+      <p class="lead" style="margin:0">Samedi de 18h à 19h, les boosters normaux seront illimités (plus de limite de stock).</p>
+      <p class="lead" id="eventNow" style="margin-top:10px;color:var(--accent2)"></p>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <p style="margin:0 0 8px"><b>Comment jouer</b></p>
+      <p class="lead" style="margin:0 0 6px">13 raretés (Commun → Unique) et 7 finitions (Normale → Brodée) : chaque carte peut exister dans chacune. Les animations commencent à partir de Mythique.</p>
+      <p class="lead" style="margin:0 0 6px">Boosters : 20 en stock, +1 toutes les 10 min, jamais deux fois la même carte, triés du moins rare au plus rare. Chance cachée de 0,1% de God Pack à chaque ouverture.</p>
+      <p class="lead" style="margin:0 0 6px">Combat : 1 carte aléatoire de votre collection contre 1 carte d'un bot, jusqu'à 100 fois par jour.</p>
+      <p class="lead" style="margin:0 0 6px">Mini-jeu du slime : touchez-le pour des points (100 = 1 ✦). 1% de chance que ce soit un Slime en Or, qui rapporte 500 points d'un coup.</p>
+      <p class="lead" style="margin:0">AFK : restez sur cet onglet pour accumuler des boosters gratuits automatiquement. Votre progression est sauvegardée sur votre compte Claude en plus de cet appareil.</p>
+    </div>
+  </section>
+</main>
+<div class="overlay" id="ovFriends"><div class="modal" style="max-width:420px">
+  <h2 style="margin:0 0 8px">Compte &amp; Classement</h2>
+  <p class="lead" id="acctStatus" style="margin:0 auto 12px">Connexion…</p>
+  <div style="display:flex;gap:8px;margin-bottom:12px">
+    <input id="pseudoInput" maxlength="24" class="tinput" placeholder="Votre pseudo" style="flex:1;min-width:0">
+    <button class="buy" id="savePseudo">Enregistrer</button>
+  </div>
+  <div class="chips" id="lbChips"></div>
+  <div id="lbList" style="max-height:260px;overflow-y:auto;text-align:left"></div>
+  <button class="close" data-close="ovFriends">Fermer</button>
+</div></div>
+<div class="overlay" id="ovSettings"><div class="modal"><h2 style="margin:0 0 8px">Paramètres</h2><p class="lead" style="margin:0 auto">Réinitialiser efface votre collection, vos Pièces Astrales, votre stock de boosters et vos succès (uniquement votre compte).</p><button class="danger" id="resetBtn">Réinitialiser</button><br><button class="close" data-close="ovSettings">Fermer</button></div></div>
+<script>
+const NAMED=[
+{n:"Rimuru Tempest",r:"unique",i:"🟢",t:"Seigneur Démon Véritable de Tempest"},
+{n:"Veldanava",r:"nirvana",i:"🌌",t:"Dieu Dragon créateur du monde"},
+{n:"Velgrynd",r:"ultime",i:"🔥",t:"Dragon de Flamme, l'une des Dragonkin"},
+{n:"Velzard",r:"ultime",i:"❄️",t:"Dragon de Glace, l'une des Dragonkin"},
+{n:"Veldora Tempest",r:"transcendant",i:"🐉",t:"Dragon de la Tempête, scellé puis libéré"},
+{n:"Milim Nava",r:"transcendant",i:"💥",t:"Seigneur Démon Destructeur"},
+{n:"Guy Crimson",r:"transcendant",i:"👑",t:"Seigneur Démon Primordial"},
+{n:"Leon Cromwell",r:"ascendant",i:"⚔️",t:"Seigneur Démon Solitaire d'Eurazania"},
+{n:"Dagruel",r:"ascendant",i:"🛡️",t:"Seigneur Démon de la Guerre"},
+{n:"Frey",r:"ascendant",i:"🦅",t:"Seigneur Démon Aérien"},
+{n:"Carrion",r:"ascendant",i:"🦂",t:"Roi Insectoïde devenu allié"},
+{n:"Clayman",r:"ascendant",i:"🎭",t:"Marionnettiste déchu"},
+{n:"Diablo",r:"secret",i:"😈",t:"Majordome Noir de Rimuru"},
+{n:"Benimaru",r:"secret",i:"🔥",t:"Commandant Flamme des Kijin"},
+{n:"Shion",r:"secret",i:"🗡️",t:"Secrétaire Indestructible"},
+{n:"Souei",r:"secret",i:"🥷",t:"Ombre Silencieuse, maître espion"},
+{n:"Hakurou",r:"secret",i:"🎋",t:"Maître Sabreur retraité"},
+{n:"Shuna",r:"secret",i:"🌸",t:"Guérisseuse et cheffe des Kijin"},
+{n:"Ramiris",r:"secret",i:"🧚",t:"Petit Seigneur Démon du Labyrinthe"},
+{n:"Gabiru",r:"secret",i:"🦎",t:"Prince Lézard flamboyant"},
+{n:"Geld",r:"mythique",i:"🛡️",t:"Chef des Ogres de Tempest"},
+{n:"Treyni",r:"mythique",i:"🌳",t:"Dryade Ancienne de la forêt"},
+{n:"Albis",r:"mythique",i:"🪶",t:"Reine des Harpies"},
+{n:"Myulan",r:"mythique",i:"🌙",t:"Ogresse masquée au destin tragique"},
+{n:"Kaijin",r:"mythique",i:"🔨",t:"Forgeron nain légendaire"},
+{n:"Gazel Dwargo",r:"mythique",i:"🏔️",t:"Roi guerrier des Nains"},
+{n:"Hinata Sakaguchi",r:"mythique",i:"✨",t:"Chevalière Sacrée de l'Ouest"},
+{n:"Chloe Ogre",r:"mythique",i:"👧",t:"Enfant venue d'un autre monde"},
+{n:"Vesta",r:"mythique",i:"🍃",t:"Guerrier des bois loyal"},
+{n:"Garm",r:"mythique",i:"🔧",t:"Artisan nain, frère de Kaijin"},
+{n:"Dolf",r:"legendaire",i:"🛠️",t:"Artisan nain, frère de Kaijin"},
+{n:"Kurobe",r:"legendaire",i:"⚒️",t:"Artisan nain, maître des lames"},
+{n:"Vainer",r:"legendaire",i:"🪚",t:"Artisan nain, expert en armures"},
+{n:"Rigurd",r:"legendaire",i:"🪓",t:"Chef du village gobelin"},
+{n:"Gobta",r:"legendaire",i:"🏹",t:"Cavalier loup espiègle"},
+{n:"Gobzo",r:"legendaire",i:"🛖",t:"Garde loyal du village"}
+];
+const ROLES=[["Gobelin","🗡️","Guerrier des tribus de Tempest"],["Kobold","🏹","Éclaireur agile des tunnels"],["Ogre","🪓","Combattant robuste du clan d'origine de Benimaru"],["Lézardman","🦎","Guerrier-reptile du marais"],["Harpie","🪶","Chasseuse ailée des cieux"],["Araignée Géante","🕷️","Tisseuse redoutée de la forêt"],["Loup de Tempête","🐺","Monture fidèle de la nation"],["Golem de Boue","🗿","Protecteur créé par magie"],["Esprit des Bois","🌳","Gardien ancien de la nature"],["Dragon Mineur","🐉","Descendant lointain des dragons"],["Orque Guerrier","🐗","Combattant des terres sauvages"],["Chauve-Souris Géante","🦇","Habitante des grottes profondes"],["Scarabée Cuirassé","🪲","Insecte à la carapace indestructible"],["Salamandre","🦎","Créature liée aux flammes"],["Nymphe","🧚","Esprit joueur des sources"],["Gnome","⛏️","Artisan souterrain discret"],["Troll","🧌","Brute régénérante des montagnes"],["Griffon","🦅","Seigneur des hauteurs"],["Kappa","🐢","Farceur aquatique des rivières"],["Oni Mineur","👹","Jeune démon des terres de l'est"],["Yeti","🧊","Géant des cimes gelées"],["Basilic","🐍","Regard pétrifiant redouté"],["Chimère","🐲","Fusion de plusieurs bêtes"],["Serpent des Marais","🐍","Prédateur silencieux des eaux troubles"],["Faucon de Guerre","🦅","Messager rapide de l'armée"],["Ours Blindé","🐻","Tank naturel des forêts du nord"]];
+const RANKS=[["Novice","commun"],["Apprenti","commun"],["Éclaireur","commun"],["Recrue","commun"],["Soldat","commun"],["Garde","commun"],["Combattant","commun"],["Chasseur","commun"],["Vétéran","peu_commun"],["Aguerri","peu_commun"],["Brave","peu_commun"],["Féroce","peu_commun"],["Expérimenté","peu_commun"],["Sentinelle","peu_commun"],["Élite","rare"],["Capitaine","rare"],["Gardien","rare"],["Redoutable","rare"],["Prodige","super_rare"],["Héroïque","super_rare"],["Surhumain","super_rare"],["Commandant","epique"],["Illustre","epique"]];
+let CARDS=[...NAMED];
+ROLES.forEach(([rn,ri,rd])=>{RANKS.forEach(([kn,kt])=>{CARDS.push({n:rn+" "+kn,r:kt,i:ri,t:rd});});});
+
+const RARITY={
+commun:{label:"Commun",c:"#8fa79c",g:"rgba(143,167,156,.5)",w:60,p:6,pw:1},
+peu_commun:{label:"Peu Commun",c:"#5fb97a",g:"rgba(95,185,122,.55)",w:20,p:7,pw:2},
+rare:{label:"Rare",c:"#4aa8e0",g:"rgba(74,168,224,.6)",w:10,p:9,pw:4},
+super_rare:{label:"Super Rare",c:"#3d7bf5",g:"rgba(61,123,245,.6)",w:5,p:11,pw:6},
+epique:{label:"Épique",c:"#a855f7",g:"rgba(168,85,247,.65)",w:3,p:14,pw:9},
+legendaire:{label:"Légendaire",c:"#f0b429",g:"rgba(240,180,41,.75)",w:1,p:17,pw:13},
+mythique:{label:"Mythique",c:"#ff5ca8",g:"rgba(255,92,168,.8)",w:0.5,p:20,pw:18},
+secret:{label:"Secret",c:"#ff4d4d",g:"rgba(255,77,77,.85)",w:0.3,p:24,pw:24},
+ascendant:{label:"Ascendant",c:"#22e3c8",g:"rgba(34,227,200,.9)",w:0.1,p:28,pw:32},
+transcendant:{label:"Transcendant",c:"#7ef9ff",g:"rgba(126,249,255,.95)",w:0.05,p:32,pw:42},
+ultime:{label:"Ultime",c:"#ffe066",g:"rgba(255,224,102,1)",w:0.03,p:38,pw:55},
+nirvana:{label:"Nirvana",c:"#c77dff",g:"rgba(199,125,255,1)",w:0.01999,p:46,pw:70},
+unique:{label:"Unique",c:"#ffffff",g:"rgba(255,255,255,1)",w:0.00001,p:60,pw:100}
+};
+const TIERS=Object.keys(RARITY);
+const EPIQUE_IDX=TIERS.indexOf('epique');
+const SECRET_IDX=TIERS.indexOf('secret');
+const MYTHIC_IDX=TIERS.indexOf('mythique');
+const FINISH_META={argent:{label:'Argent',c:'#c7d2db',w:1},or:{label:'Or',c:'#f3c948',w:.5},rubis:{label:'Rubis',c:'#e0314f',w:.2},emeraude:{label:'Émeraude',c:'#2ecc71',w:.1},rainbow:{label:'Rainbow',c:'linear-gradient(90deg,#ff5ca8,#ffe066,#35c9a8,#4aa8e0,#a855f7)',w:.01},brodee:{label:'Brodée',c:'#ffd700',w:.0003}};
+const FIN_KEYS=Object.keys(FINISH_META);
+const ALL_FIN=['normal',...FIN_KEYS];
+
+function hueFor(n){let h=0;for(let i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%360;return h;}
+function portraitHTML(card,size){
+  const rar=RARITY[card.r],h=hueFor(card.n),premium=TIERS.indexOf(card.r)>=MYTHIC_IDX;
+  return `<div class="portrait ${size||''} ${premium?'special':''}" style="--rc:${rar.c};--rg:${rar.g};background:linear-gradient(135deg,hsl(${h},60%,26%),hsl(${(h+50)%360},55%,14%))">${card.i}</div>`;
+}
+function finBadge(f){if(!f||f==='normal')return'';const m=FINISH_META[f];return `<span class="fin" style="background:${m.c}">${m.label}</span>`;}
+function rollFinish(){let roll=Math.random()*100;for(const k of FIN_KEYS){const w=FINISH_META[k].w;if(roll<w)return k;roll-=w;}return'normal';}
+function rollSpecialFinish(){const W=[['argent',80],['or',18],['rubis',1],['emeraude',.7],['rainbow',.29],['brodee',.01]];let roll=Math.random()*100;for(const[k,w]of W){if(roll<w)return k;roll-=w;}return'argent';}
+function fmtPct(w){return String(w).replace('.',',')+'%';}
+function rarityOddsHTML(){return TIERS.map(t=>RARITY[t].label+' '+fmtPct(RARITY[t].w)).join(' • ');}
+function toggleOdds(id){const el=document.getElementById(id);if(!el)return;el.style.display=el.style.display==='block'?'none':'block';}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function toast(msg){const box=document.getElementById('toasts');if(!box)return;const t=document.createElement('div');t.className='toast';t.textContent=msg;box.appendChild(t);setTimeout(()=>{t.style.opacity='0';},3200);setTimeout(()=>{t.remove();},3700);}
+
+const MAX_STOCK=20, REGEN_MS=10*60*1000;
+let collection={}, astral=0, pullsDone=0, boosterStock=20, lastRegenAt=Date.now(), combatsToday=0, gamePoints=0, claimed={}, notified={}, pseudo='', totalWins=0, slimeClicksTotal=0, maxCashIn=0;
+let dayStamp='', weekStamp='', monthStamp='', extraCombatsToday=0, dailyUsed={}, slimeToday=0, slimeWeek=0, slimeMonth=0;
+let afkBaseMs=0, afkConsumed30=0, afkConsumed3h=0, afkConsumed12h=0, afkConsumed30h=0, afkStash={classic:0,elite:0,god:0,secret:0}, goldenCatches=0;
+function todayStr(){return new Date().toISOString().slice(0,10);}
+function weekStr(){const d=new Date();const date=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const dayNum=(date.getUTCDay()+6)%7;date.setUTCDate(date.getUTCDate()-dayNum+3);const firstThursday=new Date(Date.UTC(date.getUTCFullYear(),0,4));const week=1+Math.round(((date-firstThursday)/86400000-3+((firstThursday.getUTCDay()+6)%7))/7);return date.getUTCFullYear()+'-W'+week;}
+function monthStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+try{
+  const s=localStorage.getItem('tensura_state');
+  if(s){const st=JSON.parse(s);
+    collection=st.collection||{};astral=st.astral||0;pullsDone=st.pullsDone||0;
+    boosterStock=(typeof st.boosterStock==='number')?st.boosterStock:20;
+    lastRegenAt=st.lastRegenAt||Date.now();
+    combatsToday=st.combatsToday||0;
+    gamePoints=st.gamePoints||0;claimed=st.claimed||{};notified=st.notified||{};pseudo=st.pseudo||'';
+    totalWins=st.totalWins||0;slimeClicksTotal=st.slimeClicksTotal||0;maxCashIn=st.maxCashIn||0;
+    dayStamp=st.dayStamp||st.combatDay||'';weekStamp=st.weekStamp||'';monthStamp=st.monthStamp||'';
+    extraCombatsToday=st.extraCombatsToday||0;dailyUsed=st.dailyUsed||{};
+    slimeToday=st.slimeToday||0;slimeWeek=st.slimeWeek||0;slimeMonth=st.slimeMonth||0;
+    afkBaseMs=st.afkBaseMs||0;afkConsumed30=st.afkConsumed30||0;afkConsumed3h=st.afkConsumed3h||0;afkConsumed12h=st.afkConsumed12h||0;afkConsumed30h=st.afkConsumed30h||0;
+    afkStash=st.afkStash||{classic:0,elite:0,god:0,secret:0};
+    goldenCatches=st.goldenCatches||0;
+  }
+}catch(e){console.warn('stockage indisponible',e);}
+function save(){try{localStorage.setItem('tensura_state',JSON.stringify({collection,astral,pullsDone,boosterStock,lastRegenAt,combatsToday,gamePoints,claimed,notified,pseudo,totalWins,slimeClicksTotal,maxCashIn,dayStamp,weekStamp,monthStamp,extraCombatsToday,dailyUsed,slimeToday,slimeWeek,slimeMonth,afkBaseMs,afkConsumed30,afkConsumed3h,afkConsumed12h,afkConsumed30h,afkStash,goldenCatches}));
+  cloudSave();
+}catch(e){}}
+function checkDayRollover(){
+  const td=todayStr();
+  if(dayStamp!==td){dayStamp=td;combatsToday=0;extraCombatsToday=0;dailyUsed={};slimeToday=0;save();}
+  const tw=weekStr();if(weekStamp!==tw){weekStamp=tw;slimeWeek=0;save();}
+  const tm=monthStr();if(monthStamp!==tm){monthStamp=tm;slimeMonth=0;save();}
+}
+checkDayRollover();
+function ownedDistinct(){const s=new Set();Object.keys(collection).forEach(k=>{if(collection[k]>0)s.add(k.split('::')[0]);});return s;}
+function isEventLive(){const d=new Date();return d.getDay()===6&&d.getHours()===18;}
+
+let dbNS=null, userNS=null, myId=null, myName='';
+async function initAccount(){
+  try{ userNS = window.claude ? await window.claude.use('user') : null; }catch(e){ userNS=null; }
+  try{ dbNS = window.claude ? await window.claude.use('db') : null; }catch(e){ dbNS=null; }
+  if(userNS){
+    try{ myId = await userNS.id(); }catch(e){ myId=null; }
+    if(myId){ try{ const ps = await userNS.profiles([myId]); myName=(ps&&ps[myId]&&ps[myId].name)||''; }catch(e){} }
+  }
+  renderAccountStatus();
+  if(myId){await cloudRestoreIfNeeded();syncLeaderboard();}
+  loadGlobalMints();
+}
+function computeFinishCounts(){
+  const sets={normal:new Set(),argent:new Set(),or:new Set(),rubis:new Set(),emeraude:new Set(),rainbow:new Set(),brodee:new Set()};
+  Object.keys(collection).forEach(k=>{
+    if(collection[k]<=0)return;
+    const parts=k.split('::'),name=parts[0],fin=parts[1]||'normal';
+    if(sets[fin])sets[fin].add(name);
+  });
+  const tally={};Object.keys(sets).forEach(f=>tally[f]=sets[f].size);
+  tally.total=ownedDistinct().size;
+  return tally;
+}
+let cloudSaveTimer=null;
+function cloudSave(){
+  if(!dbNS||!myId)return;
+  clearTimeout(cloudSaveTimer);
+  cloudSaveTimer=setTimeout(async()=>{
+    try{
+      await dbNS.collection('saves').doc(myId).set({collection,astral,pullsDone,boosterStock,lastRegenAt,combatsToday,gamePoints,claimed,notified,pseudo,totalWins,slimeClicksTotal,maxCashIn,dayStamp,weekStamp,monthStamp,extraCombatsToday,dailyUsed,slimeToday,slimeWeek,slimeMonth,afkBaseMs,afkConsumed30,afkConsumed3h,afkConsumed12h,afkConsumed30h,afkStash,goldenCatches,savedAt:Date.now()});
+    }catch(e){}
+  },1500);
+}
+async function cloudRestoreIfNeeded(){
+  if(!dbNS||!myId)return;
+  try{
+    const d=await dbNS.collection('saves').doc(myId).get();
+    const cs=d&&d.data&&d.data();
+    if(!cs)return;
+    const localEmpty=Object.keys(collection).length===0&&astral===0&&pullsDone===0;
+    if(localEmpty&&cs.pullsDone>0){
+      collection=cs.collection||{};astral=cs.astral||0;pullsDone=cs.pullsDone||0;
+      boosterStock=(typeof cs.boosterStock==='number')?cs.boosterStock:20;lastRegenAt=cs.lastRegenAt||Date.now();
+      combatsToday=cs.combatsToday||0;gamePoints=cs.gamePoints||0;claimed=cs.claimed||{};notified=cs.notified||{};
+      pseudo=cs.pseudo||pseudo;totalWins=cs.totalWins||0;slimeClicksTotal=cs.slimeClicksTotal||0;maxCashIn=cs.maxCashIn||0;
+      dayStamp=cs.dayStamp||dayStamp;weekStamp=cs.weekStamp||weekStamp;monthStamp=cs.monthStamp||monthStamp;
+      extraCombatsToday=cs.extraCombatsToday||0;dailyUsed=cs.dailyUsed||{};
+      slimeToday=cs.slimeToday||0;slimeWeek=cs.slimeWeek||0;slimeMonth=cs.slimeMonth||0;
+      afkBaseMs=cs.afkBaseMs||0;afkConsumed30=cs.afkConsumed30||0;afkConsumed3h=cs.afkConsumed3h||0;afkConsumed12h=cs.afkConsumed12h||0;afkConsumed30h=cs.afkConsumed30h||0;
+      afkStash=cs.afkStash||{classic:0,elite:0,god:0,secret:0};goldenCatches=cs.goldenCatches||0;
+      save();
+      toast('Progression restaurée depuis votre compte.');
+      renderGrid('collGrid','collStat','collChips','collFinChips',true);renderShop();renderAch();updateGameUI();renderCombatLeft();tickStock();
+    }
+  }catch(e){}
+}
+async function syncLeaderboard(){
+  if(!dbNS||!myId)return;
+  try{
+    await dbNS.collection('players').doc(myId).set({pseudo:(pseudo||myName||'Joueur Tempest'),counts:computeFinishCounts(),slime:{today:slimeToday,week:slimeWeek,month:slimeMonth,total:slimeClicksTotal},wins:totalWins,pulls:pullsDone,golden:goldenCatches,updatedAt:Date.now()});
+  }catch(e){console.warn('synchronisation impossible',e);}
+}
+function renderAccountStatus(){
+  const el=document.getElementById('acctStatus'); if(!el)return;
+  if(!userNS){el.textContent="Le compte intégré n'est pas disponible dans cet aperçu.";return;}
+  if(!myId){el.textContent='Connectez-vous à votre compte Claude pour apparaître au classement.';return;}
+  el.textContent='Connecté'+(myName?(' en tant que '+myName):'')+'. Pseudo affiché : '+(pseudo||myName||'Joueur Tempest');
+}
+const LB_TYPES=['total','normal',...FIN_KEYS,'slime_today','slime_week','slime_month','slime_alltime','combat_wins','boosters_opened','golden_catches'];
+function lbLabel(t){
+  if(t==='total')return'Cartes (total)';
+  if(t==='normal')return'Normale';
+  if(FINISH_META[t])return FINISH_META[t].label;
+  if(t==='slime_today')return'Slime : jour';
+  if(t==='slime_week')return'Slime : semaine';
+  if(t==='slime_month')return'Slime : mois';
+  if(t==='slime_alltime')return'Slime : total';
+  if(t==='combat_wins')return'Combats gagnés';
+  if(t==='boosters_opened')return'Boosters ouverts';
+  if(t==='golden_catches')return'Slimes en Or';
+  return t;
+}
+function lbValue(r,type){
+  if(type.startsWith('slime_')){const map={today:'today',week:'week',month:'month',alltime:'total'};return (r.slime&&r.slime[map[type.split('_')[1]]])||0;}
+  if(type==='combat_wins')return r.wins||0;
+  if(type==='boosters_opened')return r.pulls||0;
+  if(type==='golden_catches')return r.golden||0;
+  return (r.counts&&r.counts[type])||0;
+}
+async function loadLeaderboard(type){
+  const box=document.getElementById('lbList'); if(!box)return;
+  if(!dbNS){box.innerHTML='<p class="lead">Classement indisponible dans cet aperçu.</p>';return;}
+  box.textContent='Chargement…';
+  try{
+    const snap=await dbNS.collection('players').limit(200).get();
+    const rows=snap.docs.map(d=>d.data()).filter(Boolean);
+    rows.sort((a,b)=>lbValue(b,type)-lbValue(a,type));
+    const top=rows.slice(0,10);
+    box.innerHTML=top.length?top.map((r,i)=>`<div class="ach-row"><div class="mark ok" style="background:var(--panel2);color:var(--text)">#${i+1}</div><div><b>${escapeHtml(r.pseudo||'Joueur')}</b></div><div class="rw">${lbValue(r,type)}</div><button class="icon-btn" style="width:24px;height:24px;font-size:10px;margin-left:6px" data-profile='${escapeHtml(JSON.stringify(r))}'>👁️</button></div>`).join(''):'<p class="lead">Aucun joueur classé pour l’instant.</p>';
+    box.querySelectorAll('[data-profile]').forEach(b=>b.addEventListener('click',()=>{
+      const r=JSON.parse(b.getAttribute('data-profile').replace(/&quot;/g,'"').replace(/&amp;/g,'&'));
+      const c=r.counts||{};
+      toast((r.pseudo||'Joueur')+' — Cartes: '+(c.total||0)+' • Or: '+(c.or||0)+' • Rainbow: '+(c.rainbow||0)+' • Brodée: '+(c.brodee||0)+' • Victoires: '+(r.wins||0)+' • Boosters: '+(r.pulls||0));
+    }));
+  }catch(e){box.innerHTML='<p class="lead">Erreur de chargement du classement.</p>';}
+}
+function slugKey(s){return s.replace(/[^a-zA-Z0-9_\-]/g,'_').slice(0,140);}
+async function bumpMint(card,finish){
+  if(!dbNS)return;
+  try{
+    const id=slugKey(card.n+'__'+finish);
+    let cur=0;
+    try{const d=await dbNS.collection('mints').doc(id).get();cur=(d&&d.data&&d.data().count)||0;}catch(e){}
+    await dbNS.collection('mints').doc(id).set({count:cur+1,name:card.n,finish});
+  }catch(e){}
+}
+let globalMints={};
+async function loadGlobalMints(){
+  if(!dbNS)return;
+  try{
+    const snap=await dbNS.collection('mints').limit(3000).get();
+    const m={};
+    snap.docs.forEach(d=>{const v=d.data&&d.data();if(v&&v.name)m[v.name]=(m[v.name]||0)+(v.count||0);});
+    globalMints=m;
+  }catch(e){}
+}
+
+function syncStock(){if(boosterStock<MAX_STOCK){const now=Date.now(),gained=Math.floor((now-lastRegenAt)/REGEN_MS);if(gained>0){boosterStock=Math.min(MAX_STOCK,boosterStock+gained);lastRegenAt+=gained*REGEN_MS;}}else{lastRegenAt=Date.now();}}
+function fmt(ms){const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function renderEventInfo(){const el=document.getElementById('eventNow');if(!el)return;el.textContent=isEventLive()?'🎉 L’événement est en cours actuellement !':'';}
+function tickStock(){
+  checkDayRollover();syncStock();
+  const info=document.getElementById('stockInfo'),pack=document.getElementById('pack');
+  if(isEventLive()){info.innerHTML='🎉 Événement en cours : boosters illimités jusqu’à 19h !';pack.classList.remove('off');}
+  else if(boosterStock<=0){info.textContent='Boosters : 0/'+MAX_STOCK+' — prochain dans '+fmt(REGEN_MS-(Date.now()-lastRegenAt));pack.classList.add('off');}
+  else{info.textContent='Boosters disponibles : '+boosterStock+'/'+MAX_STOCK+(boosterStock<MAX_STOCK?' — prochain dans '+fmt(REGEN_MS-(Date.now()-lastRegenAt)):'');pack.classList.remove('off');}
+  renderEventInfo();
+}
+setInterval(tickStock,1000);
+
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  document.getElementById('view-'+b.dataset.v).classList.add('active');
+  if(b.dataset.v==='coll')renderGrid('collGrid','collStat','collChips','collFinChips',true);
+  if(b.dataset.v==='cat')renderGrid('catGrid','catStat','catChips','catFinChips',false);
+  if(b.dataset.v==='ach')renderAch();
+  if(b.dataset.v==='shop')renderShop();
+  if(b.dataset.v==='jeux'){startGame();}else{stopGame();}
+  if(b.dataset.v==='combat')renderCombatLeft();
+  if(b.dataset.v==='afk'){startAfk();}else{stopAfk();}
+  if(b.dataset.v==='info'){renderEventInfo();}
+}));
+
+function tierRoll(minIdx){const pool=minIdx?TIERS.filter(t=>TIERS.indexOf(t)>=minIdx):TIERS;const total=pool.reduce((a,t)=>a+RARITY[t].w,0);let roll=Math.random()*total;for(const t of pool){if(roll<RARITY[t].w)return t;roll-=RARITY[t].w;}return pool[pool.length-1];}
+function tierRollRange(minIdx,maxIdx){const pool=TIERS.filter(t=>{const i=TIERS.indexOf(t);return i>=minIdx&&i<=maxIdx;});const total=pool.reduce((a,t)=>a+RARITY[t].w,0);let roll=Math.random()*total;for(const t of pool){if(roll<RARITY[t].w)return t;roll-=RARITY[t].w;}return pool[pool.length-1];}
+function drawCard(used,minIdx,exactTier){
+  for(let tries=0;tries<30;tries++){
+    const t=exactTier||tierRoll(minIdx);
+    const pool=CARDS.filter(c=>c.r===t&&!used.has(c.n));
+    if(pool.length)return pool[Math.floor(Math.random()*pool.length)];
+    if(exactTier)break;
+  }
+  const any=CARDS.filter(c=>!used.has(c.n)&&(!minIdx||TIERS.indexOf(c.r)>=minIdx));
+  return any[Math.floor(Math.random()*any.length)]||CARDS[0];
+}
+function drawCardRange(used,minIdx,maxIdx){
+  for(let tries=0;tries<30;tries++){
+    const t=tierRollRange(minIdx,maxIdx);
+    const pool=CARDS.filter(c=>c.r===t&&!used.has(c.n));
+    if(pool.length)return pool[Math.floor(Math.random()*pool.length)];
+  }
+  const any=CARDS.filter(c=>!used.has(c.n)&&TIERS.indexOf(c.r)>=minIdx&&TIERS.indexOf(c.r)<=maxIdx);
+  return any[Math.floor(Math.random()*any.length)]||CARDS[0];
+}
+function drawBooster(guaranteeTierFn){
+  const used=new Set(),out=[];
+  for(let i=0;i<5;i++){const c=drawCard(used);used.add(c.n);out.push({c,f:rollFinish()});}
+  if(guaranteeTierFn){
+    const want=guaranteeTierFn();
+    if(!out.some(o=>o.c.r===want)){
+      const idx=Math.floor(Math.random()*out.length);
+      used.delete(out[idx].c.n);
+      out[idx]={c:drawCard(used,null,want),f:rollFinish()};
+    }
+  }
+  return out;
+}
+function drawGodPack(){
+  const used=new Set(),out=[];
+  for(let i=0;i<3;i++){const c=drawCard(used,null,'epique');used.add(c.n);out.push({c,f:rollFinish()});}
+  let c=drawCard(used,null,'legendaire');used.add(c.n);out.push({c,f:rollFinish()});
+  c=drawCard(used,null,'mythique');used.add(c.n);out.push({c,f:rollFinish()});
+  return out;
+}
+function drawFinitionBooster(){
+  const tierWant=Math.random()<0.01?'mythique':'legendaire';
+  const used=new Set(),out=[];
+  for(let i=0;i<4;i++){const c=drawCard(used);used.add(c.n);out.push({c,f:rollFinish()});}
+  const gc=drawCard(used,null,tierWant);out.push({c:gc,f:rollSpecialFinish()});
+  return out;
+}
+function drawDailyBrodee(){const mi=TIERS.indexOf('super_rare'),ma=TIERS.indexOf('mythique');return[{c:drawCardRange(new Set(),mi,ma),f:'brodee'}];}
+function spawnParticles(container,count,color){
+  for(let i=0;i<count;i++){
+    const p=document.createElement('div');p.className='particle';
+    const ang=Math.random()*Math.PI*2,dist=40+Math.random()*60;
+    p.style.setProperty('--tx',(Math.cos(ang)*dist)+'px');
+    p.style.setProperty('--ty',(Math.sin(ang)*dist)+'px');
+    p.style.setProperty('--pc',color);
+    p.style.animationDelay=(Math.random()*.1)+'s';
+    container.appendChild(p);
+    setTimeout(()=>p.remove(),1000);
+  }
+}
+
+const packEl=document.getElementById('pack'),revealEl=document.getElementById('reveal'),collectBtn=document.getElementById('collectBtn'),flashEl=document.getElementById('flash');
+let pulled=[],revealIdx=0,announceGod=false;
+function showSlot(){
+  revealEl.innerHTML='';
+  const item=pulled[revealIdx],card=item.c,rar=RARITY[card.r];
+  const slot=document.createElement('div');slot.className='slot';
+  slot.style.setProperty('--rc',rar.c);slot.style.setProperty('--rg',rar.g);
+  slot.innerHTML=`<div class="inner"><div class="face back">🌑</div><div class="face front"><span class="rar">${rar.label}</span>${finBadge(item.f)}${portraitHTML(card)}<div class="name">${card.n}</div><div class="title">${card.t}</div></div></div>`;
+  revealEl.appendChild(slot);
+  const ctxt=document.createElement('div');ctxt.className='cnt-txt';ctxt.textContent='Carte '+(revealIdx+1)+' / '+pulled.length+' — touchez pour retourner';
+  revealEl.appendChild(ctxt);
+  slot.addEventListener('click',()=>{
+    if(slot.classList.contains('flipped'))return;
+    slot.classList.add('flipped');
+    ctxt.textContent='Carte '+(revealIdx+1)+' / '+pulled.length;
+    if(TIERS.indexOf(card.r)>=MYTHIC_IDX)setTimeout(()=>spawnParticles(slot,rar.p,rar.c),350);
+    setTimeout(()=>{
+      if(revealIdx<pulled.length-1){
+        const nb=document.createElement('button');nb.className='collect-btn show';nb.textContent='Carte suivante →';
+        nb.addEventListener('click',()=>{revealIdx++;showSlot();});
+        revealEl.appendChild(nb);
+      } else { collectBtn.classList.add('show'); }
+    },500);
+  });
+}
+function startReveal(cards){
+  pulled=cards;revealIdx=0;revealEl.classList.add('active');
+  if(announceGod){toast('🌟 GOD PACK ! 🌟 5 cartes exceptionnelles vous attendent.');announceGod=false;}
+  showSlot();
+}
+function doOpen(guaranteeFn,prebuilt){
+  packEl.classList.add('shaking');
+  setTimeout(()=>{
+    packEl.classList.remove('shaking');packEl.classList.add('hidden');
+    flashEl.classList.add('go');setTimeout(()=>flashEl.classList.remove('go'),500);
+    let cards;
+    if(prebuilt){cards=prebuilt;}
+    else if(guaranteeFn){cards=drawBooster(guaranteeFn);}
+    else{
+      if(Math.random()<0.001){cards=drawGodPack();announceGod=true;}
+      else cards=drawBooster(null);
+    }
+    cards=cards.slice().sort((a,b)=>TIERS.indexOf(a.c.r)-TIERS.indexOf(b.c.r));
+    startReveal(cards);
+  },480);
+}
+packEl.addEventListener('click',()=>{
+  syncStock();
+  if(!isEventLive()){
+    if(boosterStock<=0)return;
+    if(boosterStock===MAX_STOCK)lastRegenAt=Date.now();
+    boosterStock--;save();
+  }
+  doOpen(null);
+});
+collectBtn.addEventListener('click',()=>{
+  pulled.forEach(item=>{const key=item.c.n+'::'+item.f;const was=collection[key]||0;collection[key]=was+1;if(was>=1)astral+=3;bumpMint(item.c,item.f);});
+  pullsDone++;save();processAchievements();syncLeaderboard();
+  collectBtn.classList.remove('show');revealEl.classList.remove('active');revealEl.innerHTML='';
+  packEl.classList.remove('hidden');pulled=[];
+});
+
+function renderGrid(gridId,statId,rChipsId,fChipsId,gated){
+  const grid=document.getElementById(gridId),rChips=document.getElementById(rChipsId),fChips=document.getElementById(fChipsId);
+  if(!rChips.dataset.built){
+    rChips.dataset.built='1';rChips.dataset.filter='toutes';
+    rChips.innerHTML='<button class="chip on" data-f="toutes">Toutes raretés</button>'+TIERS.map(t=>`<button class="chip" data-f="${t}" style="--cc:${RARITY[t].c}">${RARITY[t].label}</button>`).join('');
+    rChips.querySelectorAll('.chip').forEach(ch=>ch.addEventListener('click',()=>{rChips.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));ch.classList.add('on');rChips.dataset.filter=ch.dataset.f;renderGrid(gridId,statId,rChipsId,fChipsId,gated);}));
+  }
+  if(!fChips.dataset.built){
+    fChips.dataset.built='1';fChips.dataset.filter='tous';
+    fChips.innerHTML='<button class="chip on" data-f="tous">Index total</button><button class="chip" data-f="normal">Normale</button>'+FIN_KEYS.map(k=>`<button class="chip" data-f="${k}" style="--cc:${FINISH_META[k].c.startsWith('linear')?'#ff5ca8':FINISH_META[k].c}">${FINISH_META[k].label}</button>`).join('');
+    fChips.querySelectorAll('.chip').forEach(ch=>ch.addEventListener('click',()=>{fChips.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));ch.classList.add('on');fChips.dataset.filter=ch.dataset.f;renderGrid(gridId,statId,rChipsId,fChipsId,gated);}));
+  }
+  const rf=rChips.dataset.filter,ff=fChips.dataset.filter,owned=ownedDistinct();
+  document.getElementById(statId).textContent=owned.size+' / '+CARDS.length+' cartes • index : '+Object.keys(collection).filter(k=>collection[k]>0).length+' variantes';
+  const list=rf==='toutes'?CARDS:CARDS.filter(c=>c.r===rf);
+  const frag=document.createDocumentFragment();
+  list.forEach(card=>{
+    let cnt;
+    if(ff==='tous')cnt=Object.keys(collection).filter(k=>k.startsWith(card.n+'::')).reduce((a,k)=>a+collection[k],0);
+    else cnt=collection[card.n+'::'+ff]||0;
+    const rar=RARITY[card.r],show=!gated||cnt>0;
+    const finOwned=ALL_FIN.filter(f=>(collection[card.n+'::'+f]||0)>0).length;
+    const globalTotal=globalMints[card.n]||0;
+    const tile=document.createElement('div');
+    tile.className='tile '+(cnt>0?'have':'locked');
+    tile.innerHTML=`${cnt>0?`<span class="cnt" style="--rc:${rar.c}">x${cnt}</span>`:''}${show?portraitHTML(card):`<div class="portrait" style="--rc:${rar.c};--rg:${rar.g};background:var(--panel2)">❔</div>`}<div class="n">${show?card.n:'???'}</div><div class="ti">${show?(rar.label+(cnt>0?' • '+finOwned+'/7 finitions':'')):''}${show&&cnt>0?'<br>Vous : '+cnt+' • Monde : '+globalTotal:''}</div>`;
+    frag.appendChild(tile);
+  });
+  grid.innerHTML='';grid.appendChild(frag);
+}
+document.getElementById('refreshMints').addEventListener('click',async()=>{
+  await loadGlobalMints();
+  renderGrid('catGrid','catStat','catChips','catFinChips',false);
+  renderGrid('collGrid','collStat','collChips','collFinChips',true);
+  toast('Totaux mondiaux actualisés.');
+});
+
+function fullFinishCount(){let cnt=0;CARDS.forEach(c=>{if(ALL_FIN.every(f=>(collection[c.n+'::'+f]||0)>0))cnt++;});return cnt;}
+let ACHIEVEMENTS=null;
+function buildAchievements(){
+  const list=[];
+  for(let i=1;i<=50;i++){
+    const n=Math.max(1,Math.round(i*CARDS.length/50));
+    const reward=Math.max(3,Math.round(3+397*Math.pow(i/50,2)));
+    list.push({id:'col'+i,l:'Collectionneur niveau '+i,d:'Obtenez '+n+' cartes différentes',reward,chk:(nn=>()=>ownedDistinct().size>=nn)(n),prog:(nn=>()=>[Math.min(ownedDistinct().size,nn),nn])(n)});
+  }
+  NAMED.forEach(card=>{
+    const idx=TIERS.indexOf(card.r),reward=Math.max(10,Math.min(2500,Math.round(10+idx*idx*18)));
+    list.push({id:'nm_'+card.n,l:'Obtenir '+card.n,d:'Ajoutez '+card.n+' à votre collection',reward,chk:()=>ownedDistinct().has(card.n),prog:null});
+  });
+  TIERS.forEach((t,idx)=>{
+    const members=CARDS.filter(c=>c.r===t),reward=Math.max(50,Math.round(50+2450*(idx/(TIERS.length-1))));
+    list.push({id:'tier_'+t,l:'Rareté complète : '+RARITY[t].label,d:'Obtenez les '+members.length+' cartes de rareté '+RARITY[t].label,reward,chk:()=>members.every(c=>ownedDistinct().has(c.n)),prog:(mm=>()=>[mm.filter(c=>ownedDistinct().has(c.n)).length,mm.length])(members)});
+  });
+  list.push({id:'all',l:'Maître de Tempest',d:'Obtenez les '+CARDS.length+' cartes du jeu',reward:2500,chk:()=>ownedDistinct().size>=CARDS.length,prog:()=>[ownedDistinct().size,CARDS.length]});
+  [1,5,10,25,50,100,250,500].forEach((n,i)=>{
+    const reward=Math.max(15,Math.round(15+2200*Math.pow((i+1)/8,2)));
+    list.push({id:'win'+n,l:'Combattant : '+n+' victoire'+(n>1?'s':''),d:'Remportez '+n+' combat'+(n>1?'s':''),reward,chk:(nn=>()=>totalWins>=nn)(n),prog:(nn=>()=>[Math.min(totalWins,nn),nn])(n)});
+  });
+  [100,1000,10000,100000,500000,1000000].forEach((n,i)=>{
+    const reward=Math.max(10,Math.round(10+2490*Math.pow((i+1)/6,3)));
+    list.push({id:'click'+n,l:'Chasseur de slime : '+n.toLocaleString('fr-FR'),d:'Touchez le slime '+n.toLocaleString('fr-FR')+' fois au total',reward,chk:(nn=>()=>slimeClicksTotal>=nn)(n),prog:(nn=>()=>[Math.min(slimeClicksTotal,nn),nn])(n)});
+  });
+  list.push({id:'cash1000',l:'Encaisseur',d:"Encaissez d'un coup un solde d'au moins 1000 points au jeu du slime",reward:500,chk:()=>maxCashIn>=1000,prog:()=>[Math.min(maxCashIn,1000),1000]});
+  [1,3,6,10,20,40,80,160,320,634].forEach((n,i)=>{
+    const reward=Math.max(30,Math.round(30+2470*Math.pow((i+1)/10,2)));
+    list.push({id:'fin'+n,l:'Collection parfaite : '+n,d:'Obtenez '+n+' carte'+(n>1?'s':'')+' dans ses 7 finitions',reward,chk:(nn=>()=>fullFinishCount()>=nn)(n),prog:(nn=>()=>[Math.min(fullFinishCount(),nn),nn])(n)});
+  });
+  return list;
+}
+function processAchievements(){
+  if(!ACHIEVEMENTS)ACHIEVEMENTS=buildAchievements();
+  let any=false;
+  ACHIEVEMENTS.forEach(a=>{if(!claimed[a.id]&&!notified[a.id]&&a.chk()){notified[a.id]=true;any=true;toast('🏆 Succès débloqué : '+a.l);}});
+  if(any)save();
+}
+function claimAchievement(id){
+  if(!ACHIEVEMENTS)return;
+  const a=ACHIEVEMENTS.find(x=>x.id===id);
+  if(!a||claimed[id]||!a.chk())return;
+  claimed[id]=true;astral+=a.reward;save();renderAch();renderShop();
+  toast('+'+a.reward+' ✦ récupérées !');
+}
+function renderAch(){
+  if(!ACHIEVEMENTS)ACHIEVEMENTS=buildAchievements();
+  processAchievements();
+  document.getElementById('achList').innerHTML=ACHIEVEMENTS.map(a=>{
+    const done=!!claimed[a.id],ready=!done&&a.chk();
+    const p=a.prog?a.prog():null,progTxt=p?` <span style="color:var(--muted)">(${p[0]}/${p[1]})</span>`:'';
+    const right=done?`<div class="rw">+${a.reward} ✦</div>`:ready?`<button class="buy" style="margin-left:auto" data-claim="${a.id}">Récupérer +${a.reward} ✦</button>`:`<div class="rw" style="opacity:.45">${a.reward} ✦</div>`;
+    return `<div class="ach-row"><div class="mark ${done||ready?'ok':'no'}">${done?'✓':(ready?'!':'•')}</div><div><b>${a.l}</b><small>${a.d}${progTxt}</small></div>${right}</div>`;
+  }).join('');
+  document.querySelectorAll('[data-claim]').forEach(b=>b.addEventListener('click',()=>claimAchievement(b.dataset.claim)));
+}
+
+function renderShop(){
+  checkDayRollover();
+  document.getElementById('astBal').textContent=astral;
+  document.getElementById('buy10').disabled=astral<50;
+  document.getElementById('odds-normal').innerHTML=rarityOddsHTML();
+}
+document.getElementById('buy10').addEventListener('click',()=>{if(astral<50)return;astral-=50;save();document.querySelector('nav button[data-v="boost"]').click();if(!packEl.classList.contains('hidden'))doOpen(null);});
+
+let slimeTimer=null;
+let slimeIsGolden=false;
+function placeSlime(){
+  const area=document.getElementById('gameArea'),sl=document.getElementById('slimeBtn');
+  const x=Math.random()*(area.clientWidth-48),y=Math.random()*(area.clientHeight-48);
+  sl.style.left=x+'px';sl.style.top=y+'px';
+  slimeIsGolden=Math.random()<0.01;
+  sl.classList.toggle('golden',slimeIsGolden);
+  sl.textContent=slimeIsGolden?'🌟':'🟢';
+}
+function updateGameUI(){document.getElementById('gamePts').textContent=gamePoints+' point'+(gamePoints>1?'s':'');}
+function startGame(){placeSlime();updateGameUI();clearInterval(slimeTimer);slimeTimer=setInterval(placeSlime,1800+Math.random()*1200);}
+function stopGame(){clearInterval(slimeTimer);}
+(function spawnBubbles(){
+  const area=document.getElementById('gameArea');if(!area)return;
+  for(let i=0;i<8;i++){
+    const b=document.createElement('div');b.className='bubble';
+    const size=10+Math.random()*26;
+    b.style.left=Math.random()*100+'%';b.style.width=size+'px';b.style.height=size+'px';
+    b.style.animationDuration=(7+Math.random()*7)+'s';b.style.animationDelay=(Math.random()*8)+'s';
+    area.appendChild(b);
+  }
+})();
+let audioCtx=null,musicOn=false,musicTimer=null;
+const MUSIC_SCALE=[196,220,246.94,261.63,293.66,329.63,392,440];
+function playNote(freq){
+  if(!audioCtx)return;
+  const t=audioCtx.currentTime;
+  const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),filt=audioCtx.createBiquadFilter();
+  osc.type='sine';osc.frequency.value=freq;
+  filt.type='lowpass';filt.frequency.value=1200;
+  gain.gain.setValueAtTime(0,t);
+  gain.gain.linearRampToValueAtTime(0.055,t+0.05);
+  gain.gain.exponentialRampToValueAtTime(0.0001,t+1.1);
+  osc.connect(filt);filt.connect(gain);gain.connect(audioCtx.destination);
+  osc.start(t);osc.stop(t+1.2);
+}
+function startMusic(){
+  if(!audioCtx){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}}
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  musicOn=true;const btn=document.getElementById('musicToggle');if(btn)btn.textContent='🔊';
+  clearInterval(musicTimer);
+  playNote(MUSIC_SCALE[Math.floor(Math.random()*MUSIC_SCALE.length)]);
+  musicTimer=setInterval(()=>playNote(MUSIC_SCALE[Math.floor(Math.random()*MUSIC_SCALE.length)]),900);
+}
+function stopMusic(){musicOn=false;const btn=document.getElementById('musicToggle');if(btn)btn.textContent='🔇';clearInterval(musicTimer);}
+document.getElementById('musicToggle').addEventListener('click',()=>{musicOn?stopMusic():startMusic();});
+document.getElementById('slimeBtn').addEventListener('click',()=>{
+  checkDayRollover();
+  if(slimeIsGolden){gamePoints+=500;goldenCatches++;toast('🌟 Slime en Or attrapé ! +500 points !');}
+  else{gamePoints++;}
+  slimeClicksTotal++;slimeToday++;slimeWeek++;slimeMonth++;save();updateGameUI();placeSlime();processAchievements();syncLeaderboard();
+});
+document.getElementById('cashBtn').addEventListener('click',()=>{const before=gamePoints;const n=Math.floor(before/100);if(n<=0)return;gamePoints-=n*100;astral+=n;if(before>maxCashIn)maxCashIn=before;save();updateGameUI();processAchievements();});
+
+function renderCombatLeft(){document.getElementById('combatLeft').textContent=combatsToday+' / 100 combats aujourd’hui';}
+document.getElementById('combatBtn').addEventListener('click',()=>{
+  checkDayRollover();
+  const msg=document.getElementById('combatMsg'),vs1=document.getElementById('vs1'),limit=100;
+  if(combatsToday>=limit){msg.textContent='Limite de '+limit+' combats atteinte pour aujourd’hui. Achetez des combats bonus en boutique ou revenez demain !';return;}
+  const owned=[...ownedDistinct()];
+  if(owned.length<1){msg.textContent='Ouvrez un booster pour obtenir une carte avant de combattre.';vs1.innerHTML='';return;}
+  const playerCard=CARDS.find(c=>c.n===owned[Math.floor(Math.random()*owned.length)]);
+  const botCard=CARDS[Math.floor(Math.random()*CARDS.length)];
+  const pi=TIERS.indexOf(playerCard.r),bi=TIERS.indexOf(botCard.r);
+  combatsToday++;
+  let result,gain;
+  if(pi>bi){result='Victoire ! ';gain=20;totalWins++;} else if(pi===bi){result='Égalité. ';gain=5;} else {result='Défaite. ';gain=1;}
+  astral+=gain;save();renderCombatLeft();processAchievements();
+  vs1.innerHTML=`<div class="side">${portraitHTML(playerCard,'big')}<div style="margin-top:6px;font-size:12px;font-weight:600">${playerCard.n}</div><div style="font-size:10px;color:var(--muted)">${RARITY[playerCard.r].label}</div></div><b class="vslabel">VS</b><div class="side">${portraitHTML(botCard,'big')}<div style="margin-top:6px;font-size:12px;font-weight:600">${botCard.n}</div><div style="font-size:10px;color:var(--muted)">${RARITY[botCard.r].label}</div></div>`;
+  msg.textContent=result+'+'+gain+' Pièces Astrales';
+  if(pi>bi){const sideA=vs1.querySelector('.side');spawnParticles(sideA,RARITY[playerCard.r].p,RARITY[playerCard.r].c);}
+});
+
+const AFK_T30=15*60*1000, AFK_T3H=1.5*3600*1000, AFK_T12H=6*3600*1000, AFK_T30H=15*3600*1000;
+let afkTimer=null, afkActiveSince=null;
+function afkTotalActiveMs(){return afkBaseMs+(afkActiveSince?(Date.now()-afkActiveSince):0);}
+function afkTick(){
+  const total=afkTotalActiveMs();
+  while(total-afkConsumed30>=AFK_T30){afkConsumed30+=AFK_T30;afkStash.classic++;}
+  while(total-afkConsumed3h>=AFK_T3H){afkConsumed3h+=AFK_T3H;afkStash.elite++;}
+  while(total-afkConsumed12h>=AFK_T12H){afkConsumed12h+=AFK_T12H;afkStash.god++;}
+  while(total-afkConsumed30h>=AFK_T30H){afkConsumed30h+=AFK_T30H;afkStash.secret++;}
+  save();renderAfk();
+}
+function startAfk(){afkActiveSince=Date.now();clearInterval(afkTimer);afkTimer=setInterval(afkTick,1000);renderAfk();}
+function stopAfk(){if(afkActiveSince){afkBaseMs+=Date.now()-afkActiveSince;afkActiveSince=null;save();}clearInterval(afkTimer);}
+function renderAfk(){
+  const total=afkTotalActiveMs();
+  const rem=(acc,T)=>Math.max(0,T-(total-acc));
+  document.getElementById('afkBox').innerHTML=`
+    <div class="shop-row"><div><b>Boosters classiques</b><br><small style="color:var(--muted)">+1 toutes les 15 min • prochain dans ${fmt(rem(afkConsumed30,AFK_T30))}</small></div><button class="buy" ${afkStash.classic<=0?'disabled':''} id="afkOpenClassic">Ouvrir (${afkStash.classic})</button></div>
+    <div class="shop-row"><div><b>Booster Épique/Légendaire</b><br><small style="color:var(--muted)">+1 toutes les 1h30 • prochain dans ${fmt(rem(afkConsumed3h,AFK_T3H))}</small></div><button class="buy" ${afkStash.elite<=0?'disabled':''} id="afkOpenElite">Ouvrir (${afkStash.elite})</button></div>
+    <div class="shop-row"><div><b>God Pack</b><br><small style="color:var(--muted)">+1 toutes les 6h • prochain dans ${fmt(rem(afkConsumed12h,AFK_T12H))}</small></div><button class="buy" ${afkStash.god<=0?'disabled':''} id="afkOpenGod">Ouvrir (${afkStash.god})</button></div>
+    <div class="shop-row"><div><b>Carte Secret aléatoire</b><br><small style="color:var(--muted)">+1 toutes les 15h • prochain dans ${fmt(rem(afkConsumed30h,AFK_T30H))}</small></div><button class="buy" ${afkStash.secret<=0?'disabled':''} id="afkOpenSecret">Ouvrir (${afkStash.secret})</button></div>`;
+  document.getElementById('afkOpenClassic').addEventListener('click',()=>{if(afkStash.classic<=0)return;afkStash.classic--;save();document.querySelector('nav button[data-v="boost"]').click();if(!packEl.classList.contains('hidden'))doOpen(null);});
+  document.getElementById('afkOpenElite').addEventListener('click',()=>{if(afkStash.elite<=0)return;afkStash.elite--;save();document.querySelector('nav button[data-v="boost"]').click();if(!packEl.classList.contains('hidden'))doOpen(()=>Math.random()<0.2?'legendaire':'epique');});
+  document.getElementById('afkOpenGod').addEventListener('click',()=>{if(afkStash.god<=0)return;afkStash.god--;save();announceGod=true;document.querySelector('nav button[data-v="boost"]').click();if(!packEl.classList.contains('hidden'))doOpen(null,drawGodPack());});
+  document.getElementById('afkOpenSecret').addEventListener('click',()=>{if(afkStash.secret<=0)return;afkStash.secret--;save();document.querySelector('nav button[data-v="boost"]').click();if(!packEl.classList.contains('hidden'))doOpen(null,[{c:drawCard(new Set(),null,'secret'),f:rollFinish()}]);});
+}
+
+
+
+function toggleOverlay(id,show){document.getElementById(id).classList.toggle('show',show);}
+const lbChips=document.getElementById('lbChips');
+lbChips.innerHTML=LB_TYPES.map((t,i)=>`<button class="chip ${i===0?'on':''}" data-t="${t}">${lbLabel(t)}</button>`).join('');
+lbChips.querySelectorAll('.chip').forEach(ch=>ch.addEventListener('click',()=>{lbChips.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));ch.classList.add('on');loadLeaderboard(ch.dataset.t);}));
+document.getElementById('pseudoInput').value=pseudo;
+document.getElementById('savePseudo').addEventListener('click',()=>{pseudo=document.getElementById('pseudoInput').value.trim().slice(0,24);save();renderAccountStatus();syncLeaderboard();});
+document.getElementById('btnFriends').addEventListener('click',()=>{toggleOverlay('ovFriends',true);renderAccountStatus();document.getElementById('pseudoInput').value=pseudo;const act=lbChips.querySelector('.chip.on');loadLeaderboard(act?act.dataset.t:'total');});
+document.getElementById('btnSettings').addEventListener('click',()=>toggleOverlay('ovSettings',true));
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>toggleOverlay(b.dataset.close,false)));
+const resetBtn=document.getElementById('resetBtn');
+let resetArmed=false,resetTimer=null;
+resetBtn.addEventListener('click',()=>{
+  if(!resetArmed){resetArmed=true;resetBtn.textContent='Cliquez à nouveau pour confirmer';resetTimer=setTimeout(()=>{resetArmed=false;resetBtn.textContent='Réinitialiser';},3000);}
+  else{clearTimeout(resetTimer);resetArmed=false;resetBtn.textContent='Réinitialiser';
+    collection={};astral=0;pullsDone=0;boosterStock=20;lastRegenAt=Date.now();combatsToday=0;gamePoints=0;claimed={};notified={};totalWins=0;slimeClicksTotal=0;maxCashIn=0;
+    extraCombatsToday=0;dailyUsed={};slimeToday=0;slimeWeek=0;slimeMonth=0;
+    afkBaseMs=0;afkConsumed30=0;afkConsumed3h=0;afkConsumed12h=0;afkConsumed30h=0;afkStash={classic:0,elite:0,god:0,secret:0};afkActiveSince=null;
+    save();syncLeaderboard();
+    toggleOverlay('ovSettings',false);
+    renderGrid('collGrid','collStat','collChips','collFinChips',true);renderGrid('catGrid','catStat','catChips','catFinChips',false);renderAch();renderShop();updateGameUI();renderCombatLeft();renderAfk();tickStock();
+  }
+});
+
+tickStock();
+renderGrid('collGrid','collStat','collChips','collFinChips',true);
+renderCombatLeft();
+initAccount();
+setTimeout(cloudSave,3000);
+</script>
+</body>
+</html>
